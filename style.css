@@ -1,0 +1,296 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROMPT DOCTOR — Material You stylesheet
+   Streamlit 1.45.x  |  selector comments mark version-sensitive rules
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────────── */
+:root {
+  --bg:          #FFFBFE;
+  --on-surface:  #1C1B1F;
+  --on-variant:  #49454F;
+  --primary:     #6750A4;
+  --on-primary:  #FFFFFF;
+  --sec-cont:    #E8DEF8;
+  --on-sec-cont: #1D192B;
+  --tertiary:    #7D5260;
+  --surf-cont:   #F3EDF7;
+  --surf-low:    #E7E0EC;
+  --outline:     #79747E;
+  --error:       #B3261E;
+
+  --r-sm:   12px;
+  --r-md:   16px;
+  --r-lg:   24px;
+  --r-pill: 9999px;
+
+  --sh-sm: 0 1px 3px rgba(0,0,0,.08);
+  --sh-md: 0 4px 12px rgba(0,0,0,.10);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ── Global ─────────────────────────────────────────────────────────────────── */
+/* version-sensitive: stAppViewContainer, stMain */
+html, body,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+  background: var(--bg) !important;
+  color: var(--on-surface) !important;
+  font-family: 'Roboto', sans-serif !important;
+}
+/* version-sensitive: stHeader, stDecoration */
+[data-testid="stHeader"]     { background: transparent !important; }
+[data-testid="stDecoration"] { display: none !important; }
+
+/* ── Block container ────────────────────────────────────────────────────────── */
+/* version-sensitive: .block-container */
+.block-container {
+  max-width: 1280px !important;
+  padding: 1.5rem 2rem 3rem !important;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────────── */
+[data-testid="stMain"] h1 {
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  color: var(--primary) !important;
+  margin-bottom: 1rem !important;
+  padding: 0 !important;
+}
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3 {
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--on-variant) !important;
+  margin: 1.25rem 0 0.4rem !important;
+}
+
+/* ── Form labels ────────────────────────────────────────────────────────────── */
+/* version-sensitive: label inside stTextArea, stTextInput */
+.stTextArea label,
+.stTextInput label {
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--on-variant) !important;
+}
+
+/* ── Text input (filled style) ──────────────────────────────────────────────── */
+/* version-sensitive: .stTextInput input */
+.stTextInput input {
+  background: var(--surf-low) !important;
+  border: none !important;
+  border-bottom: 2px solid var(--outline) !important;
+  border-radius: var(--r-sm) var(--r-sm) 0 0 !important;
+  color: var(--on-surface) !important;
+  font-family: 'Roboto', sans-serif !important;
+  font-size: 0.9rem !important;
+  box-shadow: none !important;
+  transition: border-color 200ms var(--ease) !important;
+}
+.stTextInput input:focus {
+  border-bottom-color: var(--primary) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ── Textarea (code treatment) ──────────────────────────────────────────────── */
+/* version-sensitive: .stTextArea textarea */
+.stTextArea textarea {
+  background: var(--surf-low) !important;
+  border: none !important;
+  border-bottom: 2px solid var(--outline) !important;
+  border-radius: var(--r-sm) var(--r-sm) 0 0 !important;
+  color: var(--on-surface) !important;
+  font-family: 'Roboto Mono', monospace !important;
+  font-size: 0.875rem !important;
+  line-height: 1.6 !important;
+  resize: none !important;
+  box-shadow: none !important;
+  transition: border-color 200ms var(--ease) !important;
+}
+.stTextArea textarea:focus {
+  border-bottom-color: var(--primary) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ── Submit button ──────────────────────────────────────────────────────────── */
+/* version-sensitive: stButton button[kind=primary] */
+[data-testid="stButton"] > button[kind="primary"],
+.stButton > button[kind="primary"] {
+  width: 100% !important;
+  height: 44px !important;
+  background: var(--primary) !important;
+  color: var(--on-primary) !important;
+  border: none !important;
+  border-radius: var(--r-pill) !important;
+  font-family: 'Roboto', sans-serif !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.05em !important;
+  box-shadow: none !important;
+}
+[data-testid="stButton"] > button[kind="primary"]:hover,
+.stButton > button[kind="primary"]:hover {
+  background: color-mix(in srgb, var(--primary) 88%, #000) !important;
+  box-shadow: var(--sh-md) !important;
+}
+[data-testid="stButton"] > button[kind="primary"]:focus-visible,
+.stButton > button[kind="primary"]:focus-visible {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px !important;
+}
+
+/* ── Alerts ─────────────────────────────────────────────────────────────────── */
+/* version-sensitive: stAlert */
+[data-testid="stAlert"] {
+  background: var(--surf-cont) !important;
+  border: 1px solid rgba(121,116,126,.25) !important;
+  border-left-width: 1px !important;  /* reset Streamlit's left stripe */
+  border-radius: var(--r-md) !important;
+  font-family: 'Roboto', sans-serif !important;
+  font-size: 0.875rem !important;
+}
+
+/* ── Code block ─────────────────────────────────────────────────────────────── */
+/* version-sensitive: stCode */
+[data-testid="stCode"] pre {
+  background: var(--surf-low) !important;
+  border-radius: var(--r-md) !important;
+  font-size: 0.8rem !important;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+/* ── Caption ─────────────────────────────────────────────────────────────────── */
+/* version-sensitive: stCaptionContainer */
+[data-testid="stCaptionContainer"] {
+  color: var(--on-variant) !important;
+  font-size: 0.8rem !important;
+  margin-top: 0 !important;
+}
+
+/* ── Dividers: remove visual line, keep spacing ─────────────────────────────── */
+/* version-sensitive: stDivider */
+[data-testid="stDivider"] { display: none !important; }
+
+/* ── Left panel: tighten widget gaps ────────────────────────────────────────── */
+/* version-sensitive: element-container */
+[data-testid="stColumn"]:first-child .element-container {
+  margin-bottom: 0 !important;
+}
+
+/* ── Level pills ────────────────────────────────────────────────────────────── */
+.level-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.75rem; }
+.level-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--r-pill);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.level-pill.active  { background: var(--primary);   color: var(--on-primary); }
+.level-pill.cleared { background: var(--sec-cont);  color: var(--on-sec-cont); }
+.level-pill.locked  { background: transparent; border: 1px solid var(--outline);
+                      color: var(--on-variant); opacity: .55; }
+
+/* ── Section divider label ───────────────────────────────────────────────────── */
+.section-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--on-variant);
+  margin: 1rem 0 0.35rem;
+}
+.section-block {
+  background: var(--surf-cont);
+  border-radius: var(--r-md);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.section-block.pass-block {
+  background: #F1F8F1;
+  border-left: 3px solid #4CAF50;
+}
+
+/* ── Verdict cards ──────────────────────────────────────────────────────────── */
+.verdict-card {
+  border-radius: var(--r-md);
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.6rem;
+  border-left: 3px solid transparent;
+  font-size: 0.875rem;
+}
+.verdict-card.pass { background: #F1F8F1; border-left-color: #4CAF50; }
+.verdict-card.fail { background: #FDF1F1; border-left-color: #B00020; }
+
+.vc-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.verdict-label {
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 0.1rem 0.45rem;
+  border-radius: var(--r-pill);
+}
+.verdict-label.pass { background: #E8F5E9; color: #2E7D32; }
+.verdict-label.fail { background: #FFEBEE; color: #B00020; }
+.vc-name     { font-size: 0.8rem; font-weight: 600; color: var(--on-surface); }
+.vc-weakness { font-size: 0.85rem; color: var(--on-variant); margin-top: 0.4rem; }
+.vc-question { font-size: 0.85rem; font-style: italic; color: var(--primary); margin-top: 0.35rem; }
+
+/* ── Output card ─────────────────────────────────────────────────────────────── */
+.output-card {
+  background: var(--surf-low);
+  border-radius: var(--r-md);
+  padding: 1rem 1.25rem;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--on-surface);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) transparent;
+}
+.output-card::-webkit-scrollbar       { width: 4px; }
+.output-card::-webkit-scrollbar-track { background: transparent; }
+.output-card::-webkit-scrollbar-thumb { background: var(--outline); border-radius: var(--r-pill); }
+
+/* ── History entry ──────────────────────────────────────────────────────────── */
+.history-entry {
+  background: var(--surf-cont);
+  border-radius: var(--r-md);
+  padding: 0.45rem 0.85rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--on-variant);
+}
+.history-entry code { font-family: 'Roboto Mono', monospace; font-size: 0.75rem; }
+
+/* ── Panel divider (right panel border) ─────────────────────────────────────── */
+/* version-sensitive: stColumn */
+[data-testid="stColumn"]:last-child {
+  border-left: 1px solid rgba(121,116,126,.15);
+  padding-left: 2rem !important;
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  [data-testid="stButton"] > button,
+  .stButton > button {
+    transition: background 300ms var(--ease), box-shadow 300ms var(--ease),
+                transform 300ms var(--ease) !important;
+  }
+  [data-testid="stButton"] > button:active,
+  .stButton > button:active { transform: scale(0.96) !important; }
+}

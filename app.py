@@ -1,70 +1,108 @@
 """Prompt Doctor — two-panel Streamlit app. All LLM calls live in runner.py and examiner.py."""
 
+import html
+import pathlib
 import streamlit as st
 from levels import LEVELS
 from runner import run
 from examiner import grade
 
 st.set_page_config(page_title="Prompt Doctor", layout="wide")
-st.title("🩺 Prompt Doctor")
 
-# ── Session state defaults ─────────────────────────────────────────────────────
+# ── Inject fonts + stylesheet ──────────────────────────────────────────────────
+_css = pathlib.Path("style.css").read_text(encoding="utf-8")
+st.markdown(
+    '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+    '<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700'
+    '&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">',
+    unsafe_allow_html=True,
+)
+st.markdown(f"<style>{_css}</style>", unsafe_allow_html=True)
+
+st.title("Prompt Doctor")
+
+# ── Session state ──────────────────────────────────────────────────────────────
 if "current_level" not in st.session_state:
-    st.session_state.current_level = 0          # index into LEVELS
+    st.session_state.current_level = 0
 if "domain" not in st.session_state:
     st.session_state.domain = "customer support"
 if "history" not in st.session_state:
-    st.session_state.history = []               # list of {level, verdict, prompt}
+    st.session_state.history = []
 if "last_verdict" not in st.session_state:
     st.session_state.last_verdict = None
 if "last_output" not in st.session_state:
     st.session_state.last_output = None
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
-def level_badge(idx: int) -> str:
-    if idx < st.session_state.current_level:
-        return "✅"
-    if idx == st.session_state.current_level:
-        return "▶️"
-    return "🔒"
+def _pills() -> str:
+    cur = st.session_state.current_level
+    items = []
+    for i, lvl in enumerate(LEVELS):
+        cls = "active" if i == cur else ("cleared" if i < cur else "locked")
+        items.append(
+            f'<span class="level-pill {cls}">L{lvl["level"]} {html.escape(lvl["name"])}</span>'
+        )
+    return f'<div class="level-pills">{"".join(items)}</div>'
+
+
+def _verdict_card(p: dict) -> str:
+    passed   = p.get("pass", False)
+    cls      = "pass" if passed else "fail"
+    label    = "PASS" if passed else "FAIL"
+    name     = html.escape(p.get("name", ""))
+    body     = ""
+    if not passed:
+        weakness = html.escape(p.get("weakness", "—"))
+        question = html.escape(p.get("question", "—"))
+        body = (
+            f'<div class="vc-weakness"><strong>Weakness:</strong> {weakness}</div>'
+            f'<div class="vc-question">{question}</div>'
+        )
+    return (
+        f'<div class="verdict-card {cls}">'
+        f'<div class="vc-header">'
+        f'<span class="verdict-label {cls}">{label}</span>'
+        f'<span class="vc-name">{name}</span>'
+        f'</div>{body}</div>'
+    )
 
 
 # ── Layout ─────────────────────────────────────────────────────────────────────
-left, right = st.columns([1, 1], gap="large")
+left, right = st.columns([9, 11], gap="large")
 
+# ── LEFT PANEL ─────────────────────────────────────────────────────────────────
 with left:
-    st.subheader("Settings")
     st.session_state.domain = st.text_input("Domain", value=st.session_state.domain)
 
-    st.subheader("Level Tracker")
-    for i, lvl in enumerate(LEVELS):
-        st.write(f"{level_badge(i)} Level {lvl['level']}: {lvl['name']} — *{lvl['technique']}*")
+    # Level tracker
+    st.markdown(_pills(), unsafe_allow_html=True)
 
-    st.divider()
-
+    # Active level info as compact HTML blocks (avoids Streamlit's bulky st.info/st.success)
     active = LEVELS[st.session_state.current_level]
+    st.markdown(
+        f'<div class="section-label">Level {active["level"]} &mdash; {html.escape(active["name"])}</div>'
+        f'<div class="section-label" style="margin-top:0">Technique: {html.escape(active["technique"])}</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        f'<div class="section-label">Task</div>'
+        f'<div class="section-block">{html.escape(active["task_description"])}</div>'
+        f'<div class="section-label">Sample Input</div>'
+        f'<div class="section-block" style="font-family:\'Roboto Mono\',monospace;font-size:0.8rem">'
+        f'{html.escape(active["sample_input"])}</div>'
+        f'<div class="section-label">Pass Condition</div>'
+        f'<div class="section-block pass-block">{html.escape(active["pass_condition"])}</div>',
+        unsafe_allow_html=True,
+    )
 
-    st.subheader(f"Level {active['level']}: {active['name']}")
-    st.caption(f"Technique: **{active['technique']}**")
-
-    st.markdown("**Task**")
-    st.info(active["task_description"])
-
-    st.markdown("**Sample Input**")
-    st.code(active["sample_input"], language=None)
-
-    st.markdown("**Pass Condition**")
-    st.success(active["pass_condition"])
-
-    st.divider()
     student_prompt = st.text_area(
         "Your Prompt",
         height=200,
         placeholder="Write your prompt here. The sample input will be sent as the user message.",
         key=f"prompt_l{st.session_state.current_level}",
     )
-
-    submitted = st.button("Submit ▶", type="primary", disabled=not student_prompt.strip())
+    submitted = st.button("Submit Prompt →", type="primary", disabled=not student_prompt.strip())
 
     if submitted and student_prompt.strip():
         with st.spinner("Running your prompt…"):
@@ -80,7 +118,6 @@ with left:
             "verdict": verdict.get("verdict", "error"),
         })
 
-        # Advance level on pass
         if (
             verdict.get("verdict") == "pass"
             and st.session_state.current_level < len(LEVELS) - 1
@@ -88,41 +125,44 @@ with left:
             st.session_state.current_level += 1
             st.rerun()
 
+# ── RIGHT PANEL ────────────────────────────────────────────────────────────────
 with right:
     st.subheader("Results")
 
     verdict = st.session_state.last_verdict
-    output = st.session_state.last_output
+    output  = st.session_state.last_output
 
     if verdict is None:
         st.info("Submit a prompt on the left to see results here.")
+
     elif "error" in verdict:
-        st.error(f"⚠️ Examiner error — could not parse verdict.\n\n{verdict['error']}")
+        st.error(f"Examiner error — could not parse verdict.\n\n{verdict['error']}")
+
     else:
         overall = verdict.get("verdict", "revise")
         if overall == "pass":
-            st.success("### ✅ PASS — Level cleared!")
+            st.success("PASS — Level cleared!")
         else:
-            st.warning("### 🔁 REVISE — Keep going.")
+            st.warning("REVISE — Keep going.")
 
-        st.markdown("**Principle Breakdown**")
-        for p in verdict.get("principles", []):
-            icon = "✅" if p.get("pass") else "❌"
-            with st.expander(f"{icon} {p['name']}", expanded=not p.get("pass")):
-                if not p.get("pass"):
-                    st.markdown(f"**Weakness:** {p.get('weakness', '—')}")
-                    st.markdown(f"**Question for you:** _{p.get('question', '—')}_")
-                else:
-                    st.markdown("All good on this principle.")
+        cards_html = "".join(_verdict_card(p) for p in verdict.get("principles", []))
+        st.markdown(cards_html, unsafe_allow_html=True)
 
     if output is not None:
-        st.divider()
         st.subheader("Live Model Output")
-        st.markdown(output)
+        st.markdown(
+            f'<div class="output-card">{html.escape(output)}</div>',
+            unsafe_allow_html=True,
+        )
 
     if st.session_state.history:
-        st.divider()
         st.subheader("Submission History")
         for entry in reversed(st.session_state.history):
-            icon = "✅" if entry["verdict"] == "pass" else ("⚠️" if entry["verdict"] == "error" else "🔁")
-            st.write(f"{icon} Level {entry['level']} — `{entry['prompt'][:60]}{'…' if len(entry['prompt']) > 60 else ''}`")
+            status  = "PASS" if entry["verdict"] == "pass" else ("ERR" if entry["verdict"] == "error" else "REVISE")
+            preview = html.escape(entry["prompt"][:55]) + ("…" if len(entry["prompt"]) > 55 else "")
+            st.markdown(
+                f'<div class="history-entry">'
+                f'L{entry["level"]} <strong>{status}</strong> &mdash; <code>{preview}</code>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
