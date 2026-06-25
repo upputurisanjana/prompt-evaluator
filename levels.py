@@ -1,5 +1,18 @@
 """Five-level prompt ladder. Each level escalates the same domain task and requires one new technique."""
 
+DOMAINS = [
+    "Customer Support",
+    "Legal",
+    "Healthcare",
+    "Finance",
+    "Education",
+    "HR / Recruitment",
+    "E-commerce",
+    "Cybersecurity",
+]
+
+# Level scaffolding — domain-agnostic structure.
+# task_description / sample_input / pass_condition are filled dynamically per domain.
 LEVELS = [
     {
         "level": 1,

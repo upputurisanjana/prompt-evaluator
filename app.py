@@ -3,8 +3,8 @@
 import html
 import pathlib
 import streamlit as st
-from levels import LEVELS
-from runner import run
+from levels import LEVELS, DOMAINS
+from runner import run, generate_level
 from examiner import grade
 
 st.set_page_config(page_title="Prompt Doctor", layout="wide")
@@ -26,7 +26,11 @@ st.title("Prompt Doctor")
 if "current_level" not in st.session_state:
     st.session_state.current_level = 0
 if "domain" not in st.session_state:
-    st.session_state.domain = "customer support"
+    st.session_state.domain = DOMAINS[0]
+if "domain_select" not in st.session_state:
+    st.session_state.domain_select = DOMAINS[0]
+if "generated_levels" not in st.session_state:
+    st.session_state.generated_levels = {}   # domain -> list of level dicts
 if "history" not in st.session_state:
     st.session_state.history = []
 if "last_verdict" not in st.session_state:
@@ -73,13 +77,35 @@ left, right = st.columns([9, 11], gap="large")
 
 # ── LEFT PANEL ─────────────────────────────────────────────────────────────────
 with left:
-    st.session_state.domain = st.text_input("Domain", value=st.session_state.domain)
+    selected = st.selectbox("Domain", DOMAINS, key="domain_select")
+    domain = selected
+
+    # Regenerate levels when domain changes or not yet cached
+    if domain not in st.session_state.generated_levels:
+        # Reset progress when switching to a new domain
+        if st.session_state.domain != domain:
+            st.session_state.current_level = 0
+            st.session_state.last_verdict = None
+            st.session_state.last_output = None
+            st.session_state.domain = domain
+        st.session_state.generated_levels[domain] = {}  # level_index -> level dict
+
+    st.session_state.domain = domain
+    cache = st.session_state.generated_levels[domain]
+    idx = st.session_state.current_level
+
+    # Generate only the active level if not yet cached
+    if idx not in cache:
+        with st.spinner(f"Generating Level {idx + 1} for {domain}…"):
+            cache[idx] = generate_level(domain, LEVELS[idx])
+
+    active_levels = cache
 
     # Level tracker
     st.markdown(_pills(), unsafe_allow_html=True)
 
     # Active level info as compact HTML blocks (avoids Streamlit's bulky st.info/st.success)
-    active = LEVELS[st.session_state.current_level]
+    active = active_levels[st.session_state.current_level]
     st.markdown(
         f'<div class="section-label">Level {active["level"]} &mdash; {html.escape(active["name"])}</div>'
         f'<div class="section-label" style="margin-top:0">Technique: {html.escape(active["technique"])}</div>',
